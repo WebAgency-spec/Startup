@@ -28,6 +28,30 @@
     items.forEach(item => item.classList.add("is-visible"));
   }
 
+
+  const spiral = document.querySelector(".spiral-section");
+  const stage = document.querySelector(".spiral-stage");
+  if (spiral && stage && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let ticking = false;
+    const updateSpiral = () => {
+      const rect = spiral.getBoundingClientRect();
+      const travel = Math.max(1, spiral.offsetHeight - window.innerHeight);
+      const progress = Math.max(0, Math.min(1, -rect.top / travel));
+      stage.style.setProperty("--turn", (progress * 540).toFixed(2) + "deg");
+      stage.style.setProperty("--drift", ((progress - 0.5) * 90).toFixed(1) + "px");
+      ticking = false;
+    };
+    const requestSpiralUpdate = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateSpiral);
+      }
+    };
+    window.addEventListener("scroll", requestSpiralUpdate, { passive: true });
+    window.addEventListener("resize", requestSpiralUpdate, { passive: true });
+    updateSpiral();
+  }
+
   // Keep the page usable if scripts or observers fail.
   window.addEventListener("pageshow", () => {
     if (!("IntersectionObserver" in window)) {
